@@ -1,4 +1,5 @@
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "/api";
+
 
 // ---------- Session ----------
 function saveSession(token, user) {
