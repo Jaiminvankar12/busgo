@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Available Buses — BusGo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <div class="container">
+    <h1 class="page-title" id="routeTitle">Available Buses</h1>
+    <p class="page-subtitle" id="routeSubtitle"></p>
+
+    <form id="modifyForm" class="card" style="padding:14px;">
+      <div class="grid-3" style="align-items:end;gap:12px;">
+        <div class="form-group mb-0">
+          <label for="from">From</label>
+          <input type="text" id="from" required />
+        </div>
+        <div class="form-group mb-0">
+          <label for="to">To</label>
+          <input type="text" id="to" required />
+        </div>
+        <div class="form-group mb-0">
+          <label for="date">Date</label>
+          <input type="date" id="date" required />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="submit" class="btn btn-outline" style="padding:9px 18px;">Update search</button>
+      </div>
+    </form>
+
+    <div id="results" style="margin-top:24px;"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>BusGo</h4>
+        <p>Online bus ticket booking made simple. Demo project.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <p><a href="index.html">Home</a></p>
+        <p><a href="my-bookings.html">My Bookings</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>support@busgo.example</p>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <p>Terms of service</p>
+        <p>Privacy policy</p>
+      </div>
+    </div>
+    <div class="copy">© 2024 BusGo. All rights reserved.</div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let from = params.get("from") || "";
+    let to = params.get("to") || "";
+    let date = params.get("date") || todayISO();
+
+    document.getElementById("from").value = from;
+    document.getElementById("to").value = to;
+    document.getElementById("date").value = date;
+    document.getElementById("date").min = todayISO();
+
+    function renderHeader() {
+      document.getElementById("routeTitle").textContent = from && to ? `${from} → ${to}` : "Available Buses";
+      document.getElementById("routeSubtitle").textContent = date ? `Buses available on ${formatDate(date)}` : "Select a route to see buses";
+    }
+
+    function initials(str) {
+      return str.split(" ").filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase();
+    }
+
+    async function loadBuses() {
+      renderHeader();
+      const results = document.getElementById("results");
+
+      if (!from || !to) {
+        results.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Search for a route</h3><p>Enter your source and destination above to see available buses.</p></div>`;
+        return;
+      }
+
+      results.innerHTML = `
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-card"></div>`;
+
+      try {
+        const data = await api(`/buses/search?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`);
+
+        if (!data.buses || data.buses.length === 0) {
+          results.innerHTML = `<div class="empty-state">
+            <div class="empty-icon">🚌</div>
+            <h3>No buses found</h3>
+            <p>No buses run ${from} → ${to} on ${formatDate(date)}. Try a different date or route.</p>
+            <a href="index.html" class="btn btn-primary">Back to home</a>
+          </div>`;
+          return;
+        }
+
+        toastSuccess(`Found ${data.buses.length} bus${data.buses.length > 1 ? "es" : ""} for ${from} → ${to}`);
+
+        results.innerHTML = data.buses.map(bus => {
+          const low = bus.availableSeats <= 8;
+          const disabled = bus.availableSeats === 0;
+          return `
+            <div class="bus-card">
+              <div>
+                <div class="bus-head">
+                  <div class="bus-logo">${initials(bus.operator)}</div>
+                  <div>
+                    <div class="bus-name">${bus.operator}</div>
+                    <div class="bus-type">${bus.busType}</div>
+                  </div>
+                </div>
+                <div class="amenities">
+                  ${bus.amenities.map(a => `<span class="amenity-pill">${a}</span>`).join("")}
+                </div>
+              </div>
+              <div class="timeline">
+                <div class="timeline-row">
+                  <div class="timeline-time">${bus.departure}</div>
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-place">${bus.boardingPoint}</div>
+                </div>
+                <div class="timeline-row">
+                  <div></div>
+                  <div class="timeline-line"></div>
+                  <div></div>
+                </div>
+                <div class="timeline-row">
+                  <div class="timeline-time">${bus.arrival}</div>
+                  <div class="timeline-dot end"></div>
+                  <div class="timeline-place">${bus.droppingPoint}</div>
+                </div>
+              </div>
+              <div class="duration-col">
+                <strong>${bus.duration}</strong>
+                <span>${bus.availableSeats} seats left</span>
+              </div>
+              <div class="price-col">
+                <div>
+                  <div class="price-label">From</div>
+                  <div class="price">${formatCurrency(bus.price)}<small> / seat</small></div>
+                  <div class="seats-left ${low ? "low" : ""}">${bus.availableSeats} left</div>
+                </div>
+                <button class="btn btn-red" ${disabled ? "disabled" : ""} data-id="${bus.id}" style="padding:11px 20px;">
+                  ${disabled ? "Sold out" : "Select seats →"}
+                </button>
+              </div>
+            </div>`;
+        }).join("");
+
+        results.querySelectorAll("button[data-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-id");
+            window.location.href = `seats.html?busId=${encodeURIComponent(id)}&date=${encodeURIComponent(date)}`;
+          });
+        });
+      } catch (err) {
+        toastError(err.message);
+        results.innerHTML = "";
+      }
+    }
+
+    document.getElementById("modifyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      from = document.getElementById("from").value.trim();
+      to = document.getElementById("to").value.trim();
+      date = document.getElementById("date").value;
+      window.history.replaceState(null, "", `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`);
+      loadBuses();
+    });
+
+    loadBuses();
+  </script>
+</body>
+</html>

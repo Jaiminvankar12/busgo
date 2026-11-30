@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passenger Details – BusGo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <div class="container">
+    <h1 class="page-title">Passenger Details</h1>
+    <p class="page-subtitle" id="tripSub"></p>
+
+    <div id="msg" class="alert hidden"></div>
+
+    <div class="card" id="tripCard"></div>
+
+    <form id="passengerForm">
+      <div class="card">
+        <h3 style="margin:0 0 12px; color:var(--navy); font-size:16px;">Enter passenger information</h3>
+        <div id="passengerBlocks"></div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div class="muted" style="font-size:13px;">Total Amount Payable</div>
+          <div class="price" id="totalAmount">₹0</div>
+        </div>
+        <div>
+          <a href="seats.html" class="btn btn-outline" style="margin-right:8px;">Back</a>
+          <button type="submit" class="btn btn-red">Continue to Payment</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+ <script src="js/common.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  const bus = getFlow("selected_bus");
+  const date = getFlow("travel_date");
+  const seats = getFlow("selected_seats");
+
+  if (!bus || !date || !seats || seats.length === 0) {
+    toastError("Your session expired. Please select seats again.");
+    setTimeout(() => (window.location.href = "index.html"), 800);
+  }
+
+  document.getElementById("tripSub").textContent = `${bus.from} → ${bus.to} • ${formatDate(date)}`;
+  document.getElementById("tripCard").innerHTML = `
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div class="bus-name">${bus.operator}</div>
+        <div class="bus-type">${bus.busType}</div>
+        <div class="bus-type" style="font-size:12px; margin-top:4px;">${bus.boardingPoint} → ${bus.droppingPoint}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="bus-time">${bus.departure} → ${bus.arrival}</div>
+        <div class="bus-sub">${seats.length} seat(s): ${seats.join(", ")}</div>
+        <div class="price mt-1">${formatCurrency(bus.price * seats.length)}</div>
+      </div>
+    </div>`;
+  document.getElementById("totalAmount").textContent = formatCurrency(bus.price * seats.length);
+
+  const blocks = document.getElementById("passengerBlocks");
+  blocks.innerHTML = seats.map((seat, i) => `
+    <div class="passenger-block">
+      <h4>Passenger ${i + 1} — Seat ${seat}</h4>
+      <div class="grid-3">
+        <div class="form-group mb-0">
+          <label for="pname_${i}">Full Name</label>
+          <input type="text" id="pname_${i}" placeholder="Passenger name" required />
+        </div>
+        <div class="form-group mb-0">
+          <label for="page_${i}">Age</label>
+          <input type="number" id="page_${i}" min="1" max="110" placeholder="Age" required />
+        </div>
+        <div class="form-group mb-0">
+          <label for="pgender_${i}">Gender</label>
+          <select id="pgender_${i}" required>
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("passengerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const passengers = [];
+    let valid = true;
+    seats.forEach((seat, i) => {
+      const name = document.getElementById(`pname_${i}`).value.trim();
+      const age = parseInt(document.getElementById(`page_${i}`).value, 10);
+      const gender = document.getElementById(`pgender_${i}`).value;
+      if (!name || name.length < 2 || !age || age < 1 || age > 110 || !gender) valid = false;
+      passengers.push({ seat, name, age, gender });
+    });
+    if (!valid) {
+      toastError("Please fill all passenger details correctly (name, age 1–110, gender).");
+      return;
+    }
+    setFlow("passengers", passengers);
+    toastSuccess("Passenger details saved.");
+    setTimeout(() => (window.location.href = "payment.html"), 400);
+  });
+</script>
+</body>
+</html>

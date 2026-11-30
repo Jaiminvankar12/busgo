@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings – BusGo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <div class="container">
+    <h1 class="page-title">My Bookings</h1>
+    <p class="page-subtitle">View, manage, and cancel your bookings.</p>
+
+    <div id="msg" class="alert hidden"></div>
+    <div id="bookings"></div>
+  </div>
+
+  <script src="js/common.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  async function loadBookings() {
+    const wrap = document.getElementById("bookings");
+    wrap.innerHTML = `<div class="card"><p class="muted">Loading bookings...</p></div>`;
+
+    try {
+      const data = await api("/bookings/my");
+      const list = data.bookings || [];
+      if (list.length === 0) {
+  wrap.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">🎫</div>
+      <h3>No bookings yet</h3>
+      <p>You haven't booked any tickets yet. Start by searching for buses on your route.</p>
+      <a href="index.html" class="btn btn-primary">Search buses</a>
+    </div>`;
+  toastInfo("You have no bookings yet.");
+  return;
+}
+
+      wrap.innerHTML = list.map(bk => `
+        <div class="booking-item">
+          <div class="top">
+            <div>
+              <span class="booking-id">Booking ID: ${bk.id}</span>
+              <span class="status-badge status-${bk.status}" style="margin-left:10px;">${bk.status}</span>
+            </div>
+            <div class="muted" style="font-size:12px;">Booked ${new Date(bk.bookedAt).toLocaleDateString("en-IN")}</div>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div>
+              <div class="muted" style="font-size:12px; text-transform:uppercase; font-weight:600;">Route</div>
+              <div style="font-weight:600;">${bk.from} → ${bk.to}</div>
+            </div>
+            <div>
+              <div class="muted" style="font-size:12px; text-transform:uppercase; font-weight:600;">Travel Date</div>
+              <div style="font-weight:600;">${formatDate(bk.travelDate)}</div>
+            </div>
+            <div>
+              <div class="muted" style="font-size:12px; text-transform:uppercase; font-weight:600;">Seats</div>
+              <div style="font-weight:600;">${bk.seats.join(", ")}</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px dashed var(--border); padding-top:12px;">
+            <div>
+              <div class="muted" style="font-size:12px;">${bk.operator} • ${bk.busType}</div>
+              <div class="price" style="font-size:18px;">${formatCurrency(bk.totalAmount)}</div>
+            </div>
+            <div>
+              <a href="confirmation.html?bookingId=${encodeURIComponent(bk.id)}" class="btn btn-outline" style="padding:8px 14px; font-size:13px; margin-right:6px;">View Ticket</a>
+              ${bk.status === "CONFIRMED"
+                ? `<button class="btn btn-red" data-cancel="${bk.id}" style="padding:8px 14px; font-size:13px;">Cancel</button>`
+                : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("button[data-cancel]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-cancel");
+          if (!confirm("Cancel this booking? This cannot be undone.")) return;
+          btn.disabled = true;
+          btn.textContent = "Cancelling...";
+          try {
+            await api(`/bookings/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+            toastSuccess("Booking cancelled. Seats are now available again.");
+            loadBookings();
+          } catch (err) {
+            toastError(err.message);
+            btn.disabled = false;
+            btn.textContent = "Cancel";
+          }
+        });
+      });
+    } catch (err) {
+      toastError(err.message);
+      wrap.innerHTML = "";
+    }
+  }
+
+  loadBookings();
+</script>
+</body>
+</html>

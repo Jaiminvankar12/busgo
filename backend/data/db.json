@@ -1,0 +1,311 @@
+{
+  "users": [],
+  "buses": [
+    {
+      "id": "BUS001",
+      "operator": "VRL Travels",
+      "busType": "AC Sleeper (2+1)",
+      "from": "Ahmedabad",
+      "to": "Mumbai",
+      "departure": "21:30",
+      "arrival": "06:00",
+      "duration": "8h 30m",
+      "price": 1250,
+      "totalSeats": 40,
+      "boardingPoint": "Paldi Circle, Ahmedabad",
+      "droppingPoint": "Dadar East, Mumbai",
+      "amenities": [
+        "WiFi",
+        "Charging Point",
+        "Water Bottle",
+        "Blanket"
+      ]
+    },
+    {
+      "id": "BUS002",
+      "operator": "Neeta Tours & Travels",
+      "busType": "AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Mumbai",
+      "departure": "22:15",
+      "arrival": "06:45",
+      "duration": "8h 30m",
+      "price": 980,
+      "totalSeats": 40,
+      "boardingPoint": "Geeta Mandir, Ahmedabad",
+      "droppingPoint": "Borivali, Mumbai",
+      "amenities": [
+        "Charging Point",
+        "Water Bottle"
+      ]
+    },
+    {
+      "id": "BUS003",
+      "operator": "Patel Travels",
+      "busType": "Non-AC Sleeper (2+1)",
+      "from": "Ahmedabad",
+      "to": "Surat",
+      "departure": "07:00",
+      "arrival": "11:30",
+      "duration": "4h 30m",
+      "price": 450,
+      "totalSeats": 36,
+      "boardingPoint": "Paldi Circle, Ahmedabad",
+      "droppingPoint": "Surat Central Bus Stand",
+      "amenities": [
+        "Charging Point"
+      ]
+    },
+    {
+      "id": "BUS004",
+      "operator": "GSRTC Volvo",
+      "busType": "AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Surat",
+      "departure": "14:00",
+      "arrival": "18:15",
+      "duration": "4h 15m",
+      "price": 520,
+      "totalSeats": 40,
+      "boardingPoint": "Geeta Mandir, Ahmedabad",
+      "droppingPoint": "Surat Central Bus Stand",
+      "amenities": [
+        "WiFi",
+        "Charging Point",
+        "Water Bottle"
+      ]
+    },
+    {
+      "id": "BUS005",
+      "operator": "Rajkot Express",
+      "busType": "Non-AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Rajkot",
+      "departure": "08:30",
+      "arrival": "12:45",
+      "duration": "4h 15m",
+      "price": 380,
+      "totalSeats": 44,
+      "boardingPoint": "Paldi Circle, Ahmedabad",
+      "droppingPoint": "Rajkot Bus Stand",
+      "amenities": [
+        "Charging Point"
+      ]
+    },
+    {
+      "id": "BUS006",
+      "operator": "VRL Travels",
+      "busType": "AC Sleeper (2+1)",
+      "from": "Surat",
+      "to": "Pune",
+      "departure": "20:00",
+      "arrival": "06:30",
+      "duration": "10h 30m",
+      "price": 1400,
+      "totalSeats": 36,
+      "boardingPoint": "Surat Central Bus Stand",
+      "droppingPoint": "Swargate, Pune",
+      "amenities": [
+        "WiFi",
+        "Charging Point",
+        "Water Bottle",
+        "Blanket"
+      ]
+    },
+    {
+      "id": "BUS007",
+      "operator": "Shivneri Travels",
+      "busType": "AC Seater (2+2)",
+      "from": "Surat",
+      "to": "Pune",
+      "departure": "21:45",
+      "arrival": "08:00",
+      "duration": "10h 15m",
+      "price": 1150,
+      "totalSeats": 40,
+      "boardingPoint": "Surat Central Bus Stand",
+      "droppingPoint": "Swargate, Pune",
+      "amenities": [
+        "Charging Point",
+        "Water Bottle"
+      ]
+    },
+    {
+      "id": "BUS008",
+      "operator": "Rajasthan Deluxe",
+      "busType": "AC Sleeper (2+1)",
+      "from": "Vadodara",
+      "to": "Udaipur",
+      "departure": "22:30",
+      "arrival": "06:00",
+      "duration": "7h 30m",
+      "price": 950,
+      "totalSeats": 36,
+      "boardingPoint": "Vadodara Central Bus Station",
+      "droppingPoint": "Udaipur Bus Stand",
+      "amenities": [
+        "WiFi",
+        "Charging Point",
+        "Blanket"
+      ]
+    },
+    {
+      "id": "BUS009",
+      "operator": "Mahasagar Travels",
+      "busType": "Non-AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Mumbai",
+      "departure": "23:00",
+      "arrival": "07:30",
+      "duration": "8h 30m",
+      "price": 750,
+      "totalSeats": 44,
+      "boardingPoint": "Geeta Mandir, Ahmedabad",
+      "droppingPoint": "Dadar East, Mumbai",
+      "amenities": [
+        "Charging Point"
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "id": "BK1796041928398",
+      "userId": "U1796040713528",
+      "busId": "BUS002",
+      "operator": "Neeta Tours & Travels",
+      "busType": "AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Mumbai",
+      "departure": "22:15",
+      "arrival": "06:45",
+      "boardingPoint": "Geeta Mandir, Ahmedabad",
+      "droppingPoint": "Borivali, Mumbai",
+      "travelDate": "2026-12-01",
+      "seats": [
+        "C1",
+        "C2",
+        "D1",
+        "D2"
+      ],
+      "passengers": [
+        {
+          "seat": "C1",
+          "name": "jay",
+          "age": 4,
+          "gender": "Male"
+        },
+        {
+          "seat": "C2",
+          "name": "jayu",
+          "age": 55,
+          "gender": "Male"
+        },
+        {
+          "seat": "D1",
+          "name": "jayyy",
+          "age": 44,
+          "gender": "Female"
+        },
+        {
+          "seat": "D2",
+          "name": "haaah",
+          "age": 13,
+          "gender": "Male"
+        }
+      ],
+      "totalAmount": 3920,
+      "paymentId": "PAY1796041928398",
+      "status": "CANCELLED",
+      "bookedAt": "2026-11-30T12:32:08.398Z",
+      "cancelledAt": "2026-11-30T12:42:57.018Z"
+    },
+    {
+      "id": "BK1796042563618",
+      "userId": "U1796040713528",
+      "busId": "BUS005",
+      "operator": "Rajkot Express",
+      "busType": "Non-AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Rajkot",
+      "departure": "08:30",
+      "arrival": "12:45",
+      "boardingPoint": "Paldi Circle, Ahmedabad",
+      "droppingPoint": "Rajkot Bus Stand",
+      "travelDate": "2026-11-30",
+      "seats": [
+        "B1"
+      ],
+      "passengers": [
+        {
+          "seat": "B1",
+          "name": "jay",
+          "age": 55,
+          "gender": "Male"
+        }
+      ],
+      "totalAmount": 380,
+      "paymentId": "PAY1796042563618",
+      "status": "CANCELLED",
+      "bookedAt": "2026-11-30T12:42:43.618Z",
+      "cancelledAt": "2026-11-30T12:43:05.667Z"
+    },
+    {
+      "id": "BK1796043072058",
+      "userId": "U1796040713528",
+      "busId": "BUS005",
+      "operator": "Rajkot Express",
+      "busType": "Non-AC Seater (2+2)",
+      "from": "Ahmedabad",
+      "to": "Rajkot",
+      "departure": "08:30",
+      "arrival": "12:45",
+      "boardingPoint": "Paldi Circle, Ahmedabad",
+      "droppingPoint": "Rajkot Bus Stand",
+      "travelDate": "2026-11-30",
+      "seats": [
+        "D2"
+      ],
+      "passengers": [
+        {
+          "seat": "D2",
+          "name": "Vankar Jaymin Shantubhai",
+          "age": 20,
+          "gender": "Male"
+        }
+      ],
+      "totalAmount": 380,
+      "paymentId": "PAY1796043072058",
+      "status": "CONFIRMED",
+      "bookedAt": "2026-11-30T12:51:12.058Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": "PAY1796041928398",
+      "userId": "U1796040713528",
+      "busId": "BUS002",
+      "amount": 3920,
+      "mode": "UPI",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-30T12:32:08.398Z"
+    },
+    {
+      "id": "PAY1796042563618",
+      "userId": "U1796040713528",
+      "busId": "BUS005",
+      "amount": 380,
+      "mode": "UPI",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-30T12:42:43.618Z"
+    },
+    {
+      "id": "PAY1796043072058",
+      "userId": "U1796040713528",
+      "busId": "BUS005",
+      "amount": 380,
+      "mode": "NETBANKING",
+      "status": "SUCCESS",
+      "createdAt": "2026-11-30T12:51:12.058Z"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Seats — BusGo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <div class="container">
+    <h1 class="page-title">Select your seats</h1>
+    <p class="page-subtitle" id="busSub"></p>
+
+    <div class="card" id="busInfoCard"></div>
+
+    <div class="grid-2" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);">
+      <div class="card">
+        <h3 style="margin:0 0 18px;">Seat map</h3>
+
+        <div class="seat-legend">
+          <div class="legend-item"><span class="legend-box available"></span> Available</div>
+          <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+          <div class="legend-item"><span class="legend-box booked"></span> Booked</div>
+          <div class="legend-item"><span class="legend-box ladies"></span> Ladies</div>
+        </div>
+
+        <div class="bus-frame">
+          <div class="driver-area">
+            <div class="driver-label">Driver</div>
+            <div class="steering">◐</div>
+          </div>
+          <div class="seat-grid" id="seatGrid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3 style="margin:0 0 16px;">Booking summary</h3>
+          <div class="seat-summary" style="margin-top:0;">
+            <div>
+              <div class="label-sm">Selected seats</div>
+              <div class="selected-seats" id="selSeats">None</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="label-sm">Total</div>
+              <div class="total" id="selTotal">₹0</div>
+            </div>
+          </div>
+          <p class="muted" style="font-size:13px;margin:14px 0 20px;">Max 6 seats per booking. You can deselect any seat before proceeding.</p>
+          <a href="buses.html" class="btn btn-outline" style="margin-right:8px;">Back</a>
+          <button class="btn btn-red" id="proceedBtn" disabled style="flex:1;">Proceed to passenger details →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const busId = params.get("busId");
+    const date = params.get("date") || todayISO();
+
+    let bus = null;
+    let selected = new Set();
+    const LETTERS = ["A", "B", "C", "D"];
+    const LADIES_SEATS = new Set(["A3", "A4", "B3", "D5"]);
+
+    async function load() {
+      if (!busId) { toastError("No bus selected. Please search again."); return; }
+      try {
+        const data = await api(`/buses/${encodeURIComponent(busId)}/seats?date=${encodeURIComponent(date)}`);
+        bus = data.bus;
+        renderBusInfo();
+        renderSeats(data.bookedSeats || []);
+      } catch (err) { toastError(err.message); }
+    }
+
+    function renderBusInfo() {
+      document.getElementById("busSub").textContent = `${bus.from} → ${bus.to} • ${formatDate(date)}`;
+      document.getElementById("busInfoCard").innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+          <div>
+            <div class="bus-name" style="font-size:16px;">${bus.operator}</div>
+            <div class="bus-type">${bus.busType}</div>
+            <div class="bus-type" style="font-size:12px;margin-top:6px;">🚏 ${bus.boardingPoint} → ${bus.droppingPoint}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="bus-time">${bus.departure} → ${bus.arrival}</div>
+            <div class="bus-sub">${bus.duration}</div>
+            <div class="price" style="margin-top:6px;">${formatCurrency(bus.price)} <small style="font-size:12px;color:var(--muted);font-weight:500;">/ seat</small></div>
+          </div>
+        </div>`;
+    }
+
+    function renderSeats(bookedSeats) {
+      const grid = document.getElementById("seatGrid");
+      const total = bus.totalSeats;
+      const booked = new Set(bookedSeats);
+      let html = "";
+      let seatNum = 0;
+      for (let r = 1; r <= Math.ceil(total / 4); r++) {
+        for (let c = 0; c < 4; c++) {
+          seatNum++;
+          if (seatNum > total) { html += `<div></div>`; continue; }
+          const id = LETTERS[c] + r;
+          const isBooked = booked.has(id);
+          const isLadies = LADIES_SEATS.has(id);
+          const cls = ["seat"];
+          if (isBooked) cls.push("booked");
+          if (isLadies) cls.push("ladies");
+          html += `<button type="button" class="${cls.join(" ")}" data-seat="${id}" ${isBooked ? "disabled" : ""}>${id}</button>`;
+          if (c === 1) html += `<div class="gap" style="grid-column:span 1;"></div>`;
+        }
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll("button.seat:not(.booked)").forEach(btn => {
+        btn.addEventListener("click", () => toggleSeat(btn));
+      });
+    }
+
+    function toggleSeat(btn) {
+      const id = btn.getAttribute("data-seat");
+      if (selected.has(id)) {
+        selected.delete(id);
+        btn.classList.remove("selected");
+      } else {
+        if (selected.size >= 6) { toastInfo("You can select up to 6 seats per booking."); return; }
+        selected.add(id);
+        btn.classList.add("selected");
+      }
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const list = Array.from(selected).sort();
+      document.getElementById("selSeats").textContent = list.length ? list.join(", ") : "None";
+      document.getElementById("selTotal").textContent = formatCurrency(list.length * bus.price);
+      document.getElementById("proceedBtn").disabled = list.length === 0;
+    }
+
+    document.getElementById("proceedBtn").addEventListener("click", () => {
+      if (!requireAuth()) return;
+      const list = Array.from(selected).sort();
+      if (list.length === 0) { toastError("Please select at least one seat."); return; }
+      setFlow("selected_bus", bus);
+      setFlow("travel_date", date);
+      setFlow("selected_seats", list);
+      toastSuccess(`${list.length} seat${list.length > 1 ? "s" : ""} selected`);
+      setTimeout(() => (window.location.href = "passenger.html"), 400);
+    });
+
+    load();
+  </script>
+</body>
+</html>

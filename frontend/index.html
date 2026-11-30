@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusGo — Book Bus Tickets Across India</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d3059'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23ff5252' font-family='Arial' font-weight='900'>B</text></svg>" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">Trusted by 10,000+ travellers</span>
+      <h1>Book bus tickets <em>the easy way</em>, across India</h1>
+      <p>Compare top operators, pick your seat, and pay securely. Real-time availability, honest pricing, instant confirmation.</p>
+    </div>
+
+    <div class="hero-inner">
+      <form class="search-box" id="searchForm">
+        <div class="search-field">
+          <label for="from">From</label>
+          <input type="text" id="from" placeholder="Ahmedabad" autocomplete="off" required />
+        </div>
+        <div class="search-field">
+          <label for="to">To</label>
+          <input type="text" id="to" placeholder="Mumbai" autocomplete="off" required />
+        </div>
+        <div class="search-field">
+          <label for="date">Journey Date</label>
+          <input type="date" id="date" required />
+        </div>
+        <div style="display:flex;">
+          <button type="submit" class="btn-search btn-block">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+            Search
+          </button>
+        </div>
+      </form>
+
+      <div class="trust-bar">
+        <div class="trust-item">
+          <div class="ico">✓</div>
+          <div>
+            <strong>Verified operators</strong>
+            <span>Only trusted partners</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="ico">🔒</div>
+          <div>
+            <strong>Secure checkout</strong>
+            <span>Demo payment mode</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="ico">↺</div>
+          <div>
+            <strong>Easy cancellation</strong>
+            <span>2 clicks, no calls</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="ico">⚡</div>
+          <div>
+            <strong>Instant confirmation</strong>
+            <span>Ticket in seconds</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="title">Popular routes</h2>
+        <p class="subtitle">Frequently booked bus routes on BusGo</p>
+      </div>
+    </div>
+    <div class="grid-2" id="popularRoutes" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+
+    <div class="section-head" style="margin-top:48px;">
+      <div>
+        <h2 class="title">Why BusGo</h2>
+        <p class="subtitle">Built for real travellers</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="margin:0;">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--brand-50);display:grid;place-items:center;font-size:20px;color:var(--brand-700);margin-bottom:14px;">🛡️</div>
+        <h3 style="margin:0 0 6px;">Verified operators</h3>
+        <p class="muted" style="margin:0;font-size:14px;">Every bus listed is operated by a verified travel partner with a real fleet and track record.</p>
+      </div>
+      <div class="card" style="margin:0;">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--gold-50);display:grid;place-items:center;font-size:20px;color:var(--warning);margin-bottom:14px;">💰</div>
+        <h3 style="margin:0 0 6px;">Transparent pricing</h3>
+        <p class="muted" style="margin:0;font-size:14px;">No hidden charges. The price you see is exactly what you pay at checkout.</p>
+      </div>
+      <div class="card" style="margin:0;">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--success-bg);display:grid;place-items:center;font-size:20px;color:var(--success);margin-bottom:14px;">↺</div>
+        <h3 style="margin:0 0 6px;">Easy cancellation</h3>
+        <p class="muted" style="margin:0;font-size:14px;">Cancel bookings online in two clicks from My Bookings. Seats are released instantly.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>BusGo</h4>
+        <p>Online bus ticket booking made simple. Search, select, and pay securely. Built for real travellers across India.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <p><a href="index.html">Home</a></p>
+        <p><a href="my-bookings.html">My Bookings</a></p>
+        <p><a href="register.html">Sign up</a></p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <p><a href="#">About</a></p>
+        <p><a href="#">Careers</a></p>
+        <p><a href="#">Contact</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>support@busgo.example</p>
+        <p>1800-000-0000</p>
+        <p>24/7 help</p>
+      </div>
+    </div>
+    <div class="copy">© 2024 BusGo. All rights reserved. Demo project.</div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("date").value = todayISO();
+
+      const routes = [
+        { from: "Ahmedabad", to: "Mumbai", price: 750 },
+        { from: "Ahmedabad", to: "Surat",  price: 450 },
+        { from: "Ahmedabad", to: "Rajkot", price: 380 },
+        { from: "Surat",     to: "Pune",   price: 1150 },
+        { from: "Vadodara",  to: "Udaipur",price: 950 }
+      ];
+      const wrap = document.getElementById("popularRoutes");
+      wrap.innerHTML = routes.map(r => `
+        <div class="route-card">
+          <div class="route-name">${r.from} → ${r.to}</div>
+          <div class="route-price">Starting from <strong>₹${r.price}</strong></div>
+          <button class="btn btn-outline" data-from="${r.from}" data-to="${r.to}" style="align-self:flex-start;padding:8px 16px;font-size:13px;">View buses →</button>
+        </div>
+      `).join("");
+      wrap.querySelectorAll("button[data-from]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const f = btn.getAttribute("data-from");
+          const t = btn.getAttribute("data-to");
+          window.location.href = `buses.html?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}&date=${todayISO()}`;
+        });
+      });
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const from = document.getElementById("from").value.trim();
+      const to = document.getElementById("to").value.trim();
+      const date = document.getElementById("date").value;
+      if (!from || !to || !date) { toastError("Please fill all search fields."); return; }
+      if (from.toLowerCase() === to.toLowerCase()) { toastError("Source and destination cannot be the same."); return; }
+      window.location.href = `buses.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${date}`;
+    });
+  </script>
+</body>
+</html>

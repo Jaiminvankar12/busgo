@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmation – BusGo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+
+  <div class="container">
+    <h1 class="page-title">Booking Confirmed</h1>
+    <p class="page-subtitle">Your ticket has been booked successfully.</p>
+
+    <div id="msg" class="alert hidden"></div>
+    <div id="ticketWrap"></div>
+
+    <div class="mt-3 text-right">
+      <a href="my-bookings.html" class="btn btn-outline" style="margin-right:8px;">My Bookings</a>
+      <a href="index.html" class="btn btn-primary">Book Another Trip</a>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  const params = new URLSearchParams(window.location.search);
+  const bookingId = params.get("bookingId");
+
+  async function loadBooking() {
+    const wrap = document.getElementById("ticketWrap");
+    const cached = getFlow("last_booking");
+    let booking = null;
+
+    if (cached && cached.id === bookingId) {
+      booking = cached;
+    } else if (bookingId) {
+      try {
+        const data = await api(`/bookings/${encodeURIComponent(bookingId)}`);
+        booking = data.booking;
+      } catch (err) {
+        toastError(err.message);
+        return;
+      }
+    }
+
+    if (!booking) {
+      toastError("No booking found for confirmation.");
+      return;
+    }
+
+    toastSuccess("Booking confirmed! Your ticket is ready.");
+
+    const passengersHtml = booking.passengers.map(p =>
+      `<div style="font-size:14px; padding:4px 0;">${p.name} (${p.age}, ${p.gender}) — Seat ${p.seat}</div>`
+    ).join("");
+
+    wrap.innerHTML = `
+  <div class="ticket">
+    <div class="ticket-header">
+      <div>
+        <h3>Your BusGo ticket</h3>
+        <div class="booking-ref">Ref: ${booking.id}</div>
+      </div>
+      <div class="ticket-status">Confirmed</div>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-row">
+        <div><div class="label">Bus operator</div><div class="value">${booking.operator}</div></div>
+        <div><div class="label">Bus type</div><div class="value">${booking.busType}</div></div>
+      </div>
+      <div class="ticket-row">
+        <div><div class="label">From</div><div class="value">${booking.from}</div></div>
+        <div><div class="label">To</div><div class="value">${booking.to}</div></div>
+      </div>
+      <div class="ticket-row">
+        <div><div class="label">Travel date</div><div class="value">${formatDate(booking.travelDate)}</div></div>
+        <div><div class="label">Departure — arrival</div><div class="value">${booking.departure} — ${booking.arrival}</div></div>
+      </div>
+      <div class="ticket-row">
+        <div><div class="label">Boarding point</div><div class="value">${booking.boardingPoint}</div></div>
+        <div><div class="label">Dropping point</div><div class="value">${booking.droppingPoint}</div></div>
+      </div>
+      <div class="ticket-row">
+        <div><div class="label">Seats</div><div class="value">${booking.seats.join(", ")}</div></div>
+        <div><div class="label">Passengers</div><div class="value">${booking.passengers.map(p => p.name).join(", ")}</div></div>
+      </div>
+    </div>
+    <div class="ticket-footer">
+      <div>
+        <div class="label" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:4px;">Total paid</div>
+        <div class="amount">${formatCurrency(booking.totalAmount)}</div>
+      </div>
+      <div class="muted" style="font-size:12.5px;">Booked on ${new Date(booking.bookedAt).toLocaleString("en-IN")}</div>
+    </div>
+  </div>`;
+    clearFlow();
+  }
+
+  loadBooking();
+</script>
+</body>
+</html>
