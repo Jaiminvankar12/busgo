@@ -127,16 +127,43 @@
 
     btn.disabled = true;
     btn.textContent = "Processing...";
-    try {
+        try {
       const data = await api("/payments/pay", {
         method: "POST",
         body: JSON.stringify({ busId: bus.id, travelDate: date, seats, passengers, paymentMode: mode })
       });
       setFlow("last_booking", data.booking);
       toastSuccess("Payment successful! Ticket booked. 🎉");
+
+      // --- FAKE SMS SIMULATION ---
+      const phone = getUser()?.phone || "Your mobile";
+      const smsHTML = `
+        <div style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 16px; border-radius: 12px; z-index: 9999; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-family: sans-serif; animation: slideDown 0.5s ease;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <div style="background: #25D366; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">💬</div>
+            <div>
+              <div style="font-weight: bold; font-size: 14px;">SMS from BusGo</div>
+              <div style="font-size: 12px; color: #aaa;">To: ${phone}</div>
+            </div>
+          </div>
+          <div style="font-size: 14px; line-height: 1.4;">
+            Your BusGo ticket is confirmed! 🚌<br>
+            Route: ${bus.from} → ${bus.to}<br>
+            Seats: ${seats.join(', ')}<br>
+            PNR: ${data.booking.id}<br>
+            Happy Journey!
+          </div>
+        </div>
+        <style>@keyframes slideDown { from { top: -100px; opacity: 0; } to { top: 20px; opacity: 1; } }</style>
+      `;
+      document.body.insertAdjacentHTML('beforeend', smsHTML);
+      // Remove after 6 seconds
+      setTimeout(() => document.querySelector('#sms-popup')?.remove(), 6000);
+      // ---------------------------
+
       setTimeout(() => {
         window.location.href = "confirmation.html?bookingId=" + encodeURIComponent(data.booking.id);
-      }, 1000);
+      }, 2000); // Wait 2 seconds so they can read the "SMS"
     } catch (err) {
       toastError(err.message);
       btn.disabled = false;
